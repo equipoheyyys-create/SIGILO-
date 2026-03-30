@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guión Técnico — Episodio 1 "Bienvenida"</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0d0d0d;
+    --surface:   #141414;
+    --surface2:  #1a1a1a;
+    --border:    #2a2a2a;
+    --red:       #c0392b;
+    --red-dim:   rgba(192,57,43,0.15);
+    --amber:     #d4a017;
+    --amber-dim: rgba(212,160,23,0.12);
+    --text:      #e8e4dc;
+    --muted:     #6b6b6b;
+    --white:     #f5f1eb;
+    --scene-bg:  #1e1510;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--red);
+    padding: 28px 40px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .header-left {}
+
+  .show-title {
+    font-family: 'Special Elite', serif;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ep-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .meta-item {
+    text-align: center;
+  }
+
+  .meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .meta-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    font-weight: 500;
+  }
+
+  .thread {
+    width: 2px;
+    height: 38px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    opacity: 0.5;
+  }
+
+  /* ─── TOOLBAR ─── */
+  .toolbar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 97px; /* overridden by JS */
+    z-index: 95;
+  }
+
+  .toolbar label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .toolbar select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .toolbar select:focus { border-color: var(--red); }
+
+  .shot-count {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .shot-count span { color: var(--amber); }
+
+  /* ─── MAIN TABLE ─── */
+  .wrapper { padding: 0 40px 60px; overflow-x: auto; }
+
+  table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    margin-top: 0;
+  }
+
+  /* Column headers */
+  thead tr {
+    background: var(--surface);
+  }
+
+  thead th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th:last-child { border-right: none; }
+
+  /* Column widths */
+  .col-toma    { width: 72px; }
+  .col-plano   { width: 90px; }
+  .col-camara  { width: 120px; }
+  .col-desc    { width: auto; }
+  .col-sonido  { width: 150px; }
+  .col-dialogo { width: 200px; }
+  .col-tiempo  { width: 58px; }
+
+  /* Scene divider */
+  tr.scene-row td {
+    background: var(--scene-bg);
+    border-top: 2px solid var(--red);
+    border-bottom: 1px solid rgba(192,57,43,0.3);
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  tr.scene-row td span.scene-num {
+    color: var(--red);
+    margin-right: 12px;
+    font-weight: 600;
+  }
+
+  tr.scene-row td span.scene-loc {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  tr.scene-row td span.scene-int {
+    background: var(--red-dim);
+    border: 1px solid rgba(192,57,43,0.35);
+    color: var(--red);
+    font-size: 8.5px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    margin-left: 12px;
+    vertical-align: middle;
+  }
+
+  tr.scene-row td span.scene-ext {
+    background: var(--amber-dim);
+    border: 1px solid rgba(212,160,23,0.3);
+    color: var(--amber);
+    font-size: 8.5px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    margin-left: 12px;
+    vertical-align: middle;
+  }
+
+  /* Shot rows */
+  tbody tr.shot-row {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+
+  tbody tr.shot-row:hover { background: rgba(255,255,255,0.025); }
+
+  tbody tr.shot-row td {
+    padding: 10px 14px;
+    vertical-align: top;
+    border-right: 1px solid var(--border);
+  }
+
+  tbody tr.shot-row td:last-child { border-right: none; }
+
+  /* TOMA cell */
+  .cell-toma {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--white);
+    white-space: nowrap;
+  }
+
+  /* PLANO cell */
+  .plano-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .plano-pg  { background: rgba(41,128,185,0.18); border: 1px solid rgba(41,128,185,0.4); color: #5dade2; }
+  .plano-pe  { background: rgba(39,174,96,0.15);  border: 1px solid rgba(39,174,96,0.4);  color: #52be80; }
+  .plano-pm  { background: rgba(142,68,173,0.18); border: 1px solid rgba(142,68,173,0.4); color: #bb8fce; }
+  .plano-pa  { background: rgba(211,84,0,0.18);   border: 1px solid rgba(211,84,0,0.4);   color: #e59866; }
+  .plano-pp  { background: rgba(192,57,43,0.18);  border: 1px solid rgba(192,57,43,0.45); color: #ec7063; }
+  .plano-ppp { background: rgba(192,57,43,0.28);  border: 1px solid rgba(192,57,43,0.6);  color: #f1948a; }
+  .plano-pd  { background: rgba(212,160,23,0.18); border: 1px solid rgba(212,160,23,0.4); color: #f0b429; }
+  .plano-pc  { background: rgba(26,188,156,0.15); border: 1px solid rgba(26,188,156,0.4); color: #76d7c4; }
+  .plano-pb  { background: rgba(127,140,141,0.2); border: 1px solid rgba(127,140,141,0.4);color: #aab7b8; }
+
+  /* CAMARA cell */
+  .cell-camara {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .cam-tag {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 1px 5px;
+    border-radius: 2px;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+
+  .cam-static  { background: rgba(127,140,141,0.15); color: var(--muted); border: 1px solid rgba(127,140,141,0.3); }
+  .cam-handheld{ background: rgba(192,57,43,0.15);   color: var(--red);   border: 1px solid rgba(192,57,43,0.35); }
+  .cam-dolly   { background: rgba(41,128,185,0.15);  color: #5dade2;      border: 1px solid rgba(41,128,185,0.35); }
+  .cam-follow  { background: rgba(39,174,96,0.15);   color: #52be80;      border: 1px solid rgba(39,174,96,0.35); }
+  .cam-pan     { background: rgba(142,68,173,0.15);  color: #bb8fce;      border: 1px solid rgba(142,68,173,0.35); }
+  .cam-tilt    { background: rgba(212,160,23,0.15);  color: var(--amber);  border: 1px solid rgba(212,160,23,0.35); }
+
+  /* DESC cell */
+  .cell-desc { color: var(--text); line-height: 1.55; }
+
+  /* SFX / SONIDO cell */
+  .cell-sonido {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #76d7c4;
+    line-height: 1.5;
+  }
+
+  .cell-sonido.silence { color: var(--muted); font-style: italic; }
+
+  /* DIÁLOGO cell */
+  .cell-dialogo { font-style: italic; color: #ccc8c0; line-height: 1.55; }
+  .char-name {
+    font-style: normal;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--amber);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* TIEMPO cell */
+  .cell-tiempo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-align: center;
+    vertical-align: top;
+  }
+  .tiempo-range {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .tiempo-dur {
+    display: block;
+    font-size: 9px;
+    color: var(--amber);
+    opacity: 0.8;
+    white-space: nowrap;
+    margin-top: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* INTRO special row */
+  tr.intro-row td {
+    background: linear-gradient(90deg, rgba(192,57,43,0.12), transparent);
+    border-top: 1px solid rgba(192,57,43,0.5);
+    border-bottom: 1px solid rgba(192,57,43,0.5);
+    padding: 14px 14px;
+    font-family: 'Special Elite', serif;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    text-align: center;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+
+  /* FIN row */
+  tr.fin-row td {
+    background: linear-gradient(90deg, rgba(212,160,23,0.1), transparent);
+    border-top: 2px solid var(--amber);
+    padding: 18px 14px;
+    font-family: 'Special Elite', serif;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-align: center;
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+
+  /* Legend */
+  .legend {
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+
+  .legend-group { }
+  .legend-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; color: black; font-size: 11px; }
+    .header { background: white; border-bottom: 2px solid #c0392b; position: relative; }
+    .show-title { color: black; }
+    .toolbar { display: none; }
+    .wrapper { padding: 0; }
+    thead tr { position: relative; top: 0; }
+    tbody tr.shot-row:hover { background: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="header">
+  <div class="header-left">
+    <div class="show-title">Bienvenida</div>
+    <div class="ep-label">▸ Episodio 01 — Guión Técnico de Producción</div>
+  </div>
+  <div class="header-meta">
+    <div class="meta-item">
+      <span class="meta-label">Duración</span>
+      <span class="meta-value">13 min</span>
+    </div>
+    <div class="thread"></div>
+    <div class="meta-item">
+      <span class="meta-label">Cámaras</span>
+      <span class="meta-value">1 CAM</span>
+    </div>
+    <div class="thread"></div>
+    <div class="meta-item">
+      <span class="meta-label">Escenas</span>
+      <span class="meta-value">16</span>
+    </div>
+    <div class="thread"></div>
+    <div class="meta-item">
+      <span class="meta-label">Tomas</span>
+      <span class="meta-value">88</span>
+    </div>
+    <div class="thread"></div>
+    <div class="meta-item">
+      <span class="meta-label">Formato</span>
+      <span class="meta-value">1 CAM</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOOLBAR ═══════════ -->
+<div class="toolbar">
+  <label>Filtrar escena:</label>
+  <select id="sceneFilter" onchange="filterScene(this.value)">
+    <option value="all">— Todas las escenas —</option>
+    <option value="1">ESC 1 · EXT. Calle. Día (Isa/Ema)</option>
+    <option value="2">ESC 2 · EXT. Esquina. Día (Sam)</option>
+    <option value="3">ESC 3 · INT. Cuarto de Sam. Día</option>
+    <option value="intro">INTRO</option>
+    <option value="4">ESC 4 · EXT. Fachada casa Andy. Día</option>
+    <option value="5">ESC 5 · INT. Sala. Día (Sam llega)</option>
+    <option value="6">ESC 6 · INT. Sala. Día (Tablero)</option>
+    <option value="7">ESC 7 · INT. Sala. Día (Isa llega)</option>
+    <option value="8">ESC 8 · EXT. Entrada. Día (Ema llega)</option>
+    <option value="9">ESC 9 · INT. Sala. Día (Reunidos)</option>
+    <option value="10">ESC 10 · INT. Cocina. Tarde (Confrontación)</option>
+    <option value="11">ESC 11 · INT. Cuarto Andy. Tarde (Breakdown)</option>
+    <option value="12">ESC 12 · INT. Sala. Tarde (Tablero/Rezos)</option>
+    <option value="13">ESC 13 · INT. Cuarto/Baño Andy. Tarde</option>
+    <option value="14">ESC 14 · INT. Sala. Tarde (Oscuridad)</option>
+    <option value="15">ESC 15 · INT. Sala. Tarde (Arma/Pelea)</option>
+  </select>
+  <span class="shot-count">Total de tomas: <span>88</span></span>
+</div>
+
+<!-- ═══════════ TABLE ═══════════ -->
+<div class="wrapper">
+<table id="mainTable">
+<thead>
+  <tr>
+    <th class="col-toma">Toma</th>
+    <th class="col-plano">Plano</th>
+    <th class="col-camara">Mov. Cámara</th>
+    <th class="col-desc">Descripción</th>
+    <th class="col-sonido">Sonido</th>
+    <th class="col-dialogo">Diálogo</th>
+    <th class="col-tiempo">Tiempo</th>
+  </tr>
+</thead>
+<tbody>
+
+<!-- ═══ ESCENA 1 ═══ -->
+<tr class="scene-row" data-scene="1">
+  <td colspan="7"><span class="scene-num">ESC 1</span><span class="scene-loc">EXT. CALLE. DÍA — MANIFESTACIÓN FEMINISTA</span><span class="scene-ext">EXT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 1</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Plano general de la calle. Isa y un grupo de mujeres con megáfonos y carteles. Ambiente ruidoso. Se establece la locación y el contexto de la protesta.</td>
+  <td class="cell-sonido">AMBIENTE: Calle, voces de protesta, autos</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:00 – 0:08</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Isa de frente con megáfono, liderando la consigna. Energía activa y desafiante. Encuadre medio captura su postura y la camiseta del movimiento.</td>
+  <td class="cell-sonido">AMBIENTE: Megáfono, coro de voces</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"Señor, señora, no sea indiferente, se matan a mujeres en la cara de la gente."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:08 – 0:20</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 3</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert</td>
+  <td class="cell-desc">Detalle del teléfono de Isa. Pantalla muestra noticia de feminicidio. SFX de notificación suena antes del corte.</td>
+  <td class="cell-sonido">SFX: Notificación (ping)</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:20 – 0:24</span><span class="tiempo-dur">4 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 4</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Primer plano del rostro de Isa. Expresión de frustración y enojo profundo al ver la noticia. Lee el titular en silencio. Guarda el teléfono.</td>
+  <td class="cell-sonido">AMBIENTE: Protesta se apaga levemente (foco subjetivo)</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:24 – 0:35</span><span class="tiempo-dur">11 seg</span></td>
+</tr>
+
+<!-- MATCH CUT A EMA -->
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 5</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Match cut desde Isa</td>
+  <td class="cell-desc">EMA aparece en la misma posición de la calle. Alza la cabeza. Sus ojos se clavan en alguien fuera de cuadro que la observa fijamente. Se tensa.</td>
+  <td class="cell-sonido">AMBIENTE: Ambiente calle</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:35 – 0:42</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 6</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-follow">Seguimiento</span><br>Cámara en mano suave</td>
+  <td class="cell-desc">Ema se da media vuelta y camina en sentido contrario al flujo de personas. La cámara la sigue por detrás. Una silueta anónima la sigue entre la multitud.</td>
+  <td class="cell-sonido">AMBIENTE: Pasos, bullicio de calle</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:42 – 0:52</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="1">
+  <td class="cell-toma">1 – 7</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-handheld">Handheld</span><br>Agitado, subjetivo</td>
+  <td class="cell-desc">Rostro de Ema mirando hacia atrás, asustada. Acelera el paso. El encuadre agitado transmite urgencia y peligro inminente.</td>
+  <td class="cell-sonido">AMBIENTE: Pasos acelerados, respiración</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">0:52 – 1:00</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 2 ═══ -->
+<tr class="scene-row" data-scene="2">
+  <td colspan="7"><span class="scene-num">ESC 2</span><span class="scene-loc">EXT. ESQUINA DE UNA CALLE. DÍA — SAM ES AGARRADO (SUEÑO)</span><span class="scene-ext">EXT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="2">
+  <td class="cell-toma">2 – 1</td>
+  <td><span class="plano-badge plano-pe">FS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel, picado leve</td>
+  <td class="cell-desc">Ema da la vuelta en la esquina. SAM aparece dando la misma vuelta (match de movimiento). Los dos mundos se cruzan por un instante antes del quiebre.</td>
+  <td class="cell-sonido">AMBIENTE: Calle tranquila, contrapartida del bullicio anterior</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:00 – 1:06</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="2">
+  <td class="cell-toma">2 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-handheld">Handheld</span><br>Brusco</td>
+  <td class="cell-desc">Unas manos agarran a Sam por la boca desde atrás. Sam forcejea. Las manos son de un EXTRAÑO que permanece fuera de cuadro excepto por sus brazos.</td>
+  <td class="cell-sonido">SFX: Jadeo sofocado, forcejeo</td>
+  <td class="cell-dialogo"><span class="char-name">Extraño</span>"Tú no viste nada."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:06 – 1:13</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="2">
+  <td class="cell-toma">2 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Contrapicado</td>
+  <td class="cell-desc">Cara de Sam aterrorizado. Los ojos abiertos de par en par. Las manos lo jalan hacia atrás. Sam se cae de espaldas. CORTE BRUSCO.</td>
+  <td class="cell-sonido">SFX: Golpe sordo al caer</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:13 – 1:18</span><span class="tiempo-dur">5 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 3 ═══ -->
+<tr class="scene-row" data-scene="3">
+  <td colspan="7"><span class="scene-num">ESC 3</span><span class="scene-loc">INT. CUARTO DE SAM. DÍA — SAM DESPIERTA</span><span class="scene-int">INT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="3">
+  <td class="cell-toma">3 – 1</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-dolly">Dolly in</span><br>Lento, desde los pies de la cama</td>
+  <td class="cell-desc">Sam se incorpora bruscamente en su cama, agitado. Oscuridad del cuarto. La cámara se aproxima lentamente mientras él se sienta, desorientado.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio absoluto, respiración entrecortada de Sam</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:18 – 1:26</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="3">
+  <td class="cell-toma">3 – 2</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Detalle del rostro. Sam se toca la boca temblando, reviviendo el momento del sueño. Se lleva ambas manos a la cabeza, se agacha.</td>
+  <td class="cell-sonido">AMBIENTE: Respiración tensa</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:26 – 1:35</span><span class="tiempo-dur">9 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="3">
+  <td class="cell-toma">3 – 3</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Bajo, nivel del piso</td>
+  <td class="cell-desc">La carta se desliza lentamente bajo la puerta. Silencio. Sam alza la cabeza en el fondo del encuadre (rack focus de la carta a Sam).</td>
+  <td class="cell-sonido">SFX: Papel deslizándose en el piso</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:35 – 1:43</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="3">
+  <td class="cell-toma">3 – 4</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-tilt">Tilt up</span><br>Desde carta a cara de Sam</td>
+  <td class="cell-desc">Sam recoge la carta. La cámara hace tilt up desde el sobre hasta el nombre "ANDY" resaltado. Sam lo fija con la mirada. Su expresión cambia.</td>
+  <td class="cell-sonido">MÚSICA: Inicio de stinger</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">1:43 – 2:15</span><span class="tiempo-dur">32 seg</span></td>
+</tr>
+
+<!-- INTRO -->
+<tr class="intro-row">
+  <td colspan="7">⬛ &nbsp; INICIA LA INTRO &nbsp; / &nbsp; TERMINA LA INTRO &nbsp; ⬛</td>
+</tr>
+
+<!-- ═══ ESCENA 4 ═══ -->
+<tr class="scene-row" data-scene="4">
+  <td colspan="7"><span class="scene-num">ESC 4</span><span class="scene-loc">EXT. FACHADA CASA DE ANDY. DÍA — SAM LLEGA</span><span class="scene-ext">EXT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="4">
+  <td class="cell-toma">4 – 1</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Plano general que establece la fachada de la casa. Calle tranquila y aparentemente normal. Sam se acerca desde el fondo del encuadre.</td>
+  <td class="cell-sonido">AMBIENTE: Calle residencial, viento leve</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">2:15 – 2:24</span><span class="tiempo-dur">9 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="4">
+  <td class="cell-toma">4 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Sam parado frente a la puerta. Mira su celular: sin señal. Duda. Sus manos están inquietas. Toca la puerta lentamente, dubitativo.</td>
+  <td class="cell-sonido">SFX: Toque suave en la puerta</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">2:24 – 2:32</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 5 ═══ -->
+<tr class="scene-row" data-scene="5">
+  <td colspan="7"><span class="scene-num">ESC 5</span><span class="scene-loc">INT. SALA / PUERTA DE LA CASA. DÍA — ANDY RECIBE A SAM</span><span class="scene-int">INT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="5">
+  <td class="cell-toma">5 – 1</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel, lado interior</td>
+  <td class="cell-desc">Andy con la mano en la manija. RESPIRA PROFUNDAMENTE. Mira hacia la puerta cerrada. Espera unos segundos para calmarse antes de abrir.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio interior tenso</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">2:32 – 2:40</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="5">
+  <td class="cell-toma">5 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel, desde el interior</td>
+  <td class="cell-desc">Andy abre la puerta con cuidado, sin ruido. Vemos a Sam al fondo. Andy lo mira, le hace señas de urgencia con la cabeza para que entre.</td>
+  <td class="cell-sonido">SFX: Puerta abriéndose suavemente</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Hola, Sam."<br><br>"Rápido."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">2:40 – 2:52</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 6 ═══ -->
+<tr class="scene-row" data-scene="6">
+  <td colspan="7"><span class="scene-num">ESC 6</span><span class="scene-loc">INT. SALA DE LA CASA. DÍA — TABLERO DE INVESTIGACIÓN</span><span class="scene-int">INT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 1</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Sam en primer plano de espaldas, tablero al fondo</td>
+  <td class="cell-desc">Sam entra y se detiene. Al fondo, el tablero de investigación ocupa toda la pared: fotos, hojas, líneas rojas, nombres, fechas. Sam queda perplejo. El silencio pesa.</td>
+  <td class="cell-sonido">MÚSICA: Tema de tensión, suave</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">2:52 – 3:00</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 2</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-pan">Paneo horizontal</span><br>Lento, de izquierda a derecha</td>
+  <td class="cell-desc">Paneo que recorre el tablero: fotografías de personas, hojas amarillas de archivo, noticias impresas, palabras clave. Los hilos rojos conectan todo. La cámara se detiene en el nombre de Sam.</td>
+  <td class="cell-sonido">MÚSICA: Continúa</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:00 – 3:12</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Cara de Sam leyendo el tablero. Sus ojos se mueven. Se detiene al ver su propio nombre junto a los papeles "Dinero" y "Desapariciones". Duda.</td>
+  <td class="cell-sonido">MÚSICA: Pausa</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:12 – 3:18</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 4</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert de manos</td>
+  <td class="cell-desc">Las manos de Sam toman el hilo que conecta su nombre y lo mueven hacia "Dinero". Pausa. Lo observan. Luego lo regresan a "Desapariciones". Decisión tomada.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio. Crujido del papel.</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:18 – 3:28</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 5</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-dolly">Dolly out</span><br>Desde tablero hacia Sam</td>
+  <td class="cell-desc">La cámara retrocede revelando a Sam de cuerpo entero frente al tablero. Andy aparece en cuadro al regresar. La escala del tablero vs. Sam da sensación de magnitud del problema.</td>
+  <td class="cell-sonido">AMBIENTE: Pasos de Andy</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"¿Dejaste tu teléfono, verdad?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:28 – 3:38</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 6</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Contraplano</td>
+  <td class="cell-desc">Sam niega levemente con la cabeza. Andy extiende la mano en silencio, insistente. Sam lo mira, asiente lentamente y le entrega el teléfono.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"No..."<br><br><span class="char-name">Andy</span>"Te lo regresaré cuando todo esto acabe."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:38 – 3:50</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 7</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert</td>
+  <td class="cell-desc">Andy guarda el teléfono en un saco negro pequeño. Lo cierra. El gesto es definitivo.</td>
+  <td class="cell-sonido">SFX: Cierre del saco</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:50 – 3:56</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="6">
+  <td class="cell-toma">6 – 8</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Sam señala el tablero, sorprendido. Andy responde con calma calculada. En ese momento: TOCAN LA PUERTA. Sam se altera. Andy lo detiene con una sonrisa serena.</td>
+  <td class="cell-sonido">SFX: Toque en la puerta</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"¿Y todo esto?"<br><br><span class="char-name">Andy</span>"Pude rescatar unos archivos..."<br>"Tranquilo, vienen más como nosotros."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">3:56 – 4:10</span><span class="tiempo-dur">14 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 7 ═══ -->
+<tr class="scene-row" data-scene="7">
+  <td colspan="7"><span class="scene-num">ESC 7</span><span class="scene-loc">INT. SALA DE LA CASA. DÍA — ISA LLEGA</span><span class="scene-int">INT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 1</td>
+  <td><span class="plano-badge plano-pe">FS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Desde interior, Andy abre puerta</td>
+  <td class="cell-desc">Andy abre la puerta. ISA llena el umbral: alta, playera larga con estampado feminista, mirada desafiante. Andy intenta tomar sus cosas; Isa las arrebata y entra sola.</td>
+  <td class="cell-sonido">SFX: Puerta</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¿Tú eres Andy?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">4:10 – 4:20</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 2</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Plano conjunto (Isa, Andy, Sam)</td>
+  <td class="cell-desc">Andy presenta a Isa y Sam. Sam está en la esquina mirando con desconfianza. Isa analiza el cuarto. Tensión latente entre los tres.</td>
+  <td class="cell-sonido">AMBIENTE: Interior silencioso</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Isa él es Sam, Sam ella es Isa, conózcanse un poco, iré por bebidas."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">4:20 – 4:30</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 3</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Contraplano Sam / Isa</td>
+  <td class="cell-desc">Diálogo entre Isa y Sam frente al tablero. Sam se corre un paso a la derecha, alejándose de ella. Isa lo sigue con la mirada, inquisitiva.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio tenso</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¿Qué es todo esto?"<br><br><span class="char-name">Sam</span>"Lo que yo sabía era solo una pequeña parte..."<br><br><span class="char-name">Isa</span>"Cuéntame cómo conoces a Andy."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">4:30 – 4:48</span><span class="tiempo-dur">18 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 4</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Contraplanos alternados</td>
+  <td class="cell-desc">Intercambio tenso. Sam explica que Andy trabajaba con él. Isa cuestiona cómo Andy accedió a archivos secretos. Sam le pide que deje de cuestionar. Isa se mantiene firme.</td>
+  <td class="cell-sonido">AMBIENTE: Interior</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"Andy trabajaba en el mismo lugar que yo."<br><br><span class="char-name">Isa</span><i>(ironía)</i> "Entonces el entró fácilmente."<br><br><span class="char-name">Sam</span>"Deja de cuestionar todo."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">4:48 – 5:05</span><span class="tiempo-dur">17 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 5</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Los tres en cuadro</td>
+  <td class="cell-desc">Andy regresa con dos vasos, los deja en la mesa y se sienta. Sam e Isa se miran, Sam cede y se sienta. Isa rueda los ojos pero también lo hace.</td>
+  <td class="cell-sonido">SFX: Vasos en la mesa</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Sé que no es fácil para ustedes, pero necesito que confiemos entre nosotros, o solo haremos que nos encuentren."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">5:05 – 5:20</span><span class="tiempo-dur">15 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 6</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy pide el teléfono de Isa</td>
+  <td class="cell-desc">Andy mira directamente a Isa. Extiende la bolsa negra hacia ella. La petición es clara: el teléfono. Isa lo estudia antes de reaccionar.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Isa, necesito tu teléfono. No podemos arriesgarnos."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">5:20 – 5:30</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 7</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Contraplano Isa</td>
+  <td class="cell-desc">Isa saca su celular con calma. Se lo entrega a Andy lentamente, mirándolo a los ojos. Tono de advertencia en su gesto.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"Cuidadito y le pasa algo."<br><br><span class="char-name">Andy</span>"Necesitas calmarte o no llegaremos a ningún lugar."<br><br><span class="char-name">Isa</span>"Lo que digas Andy, solo vine porque necesito resolver esto."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">5:30 – 5:48</span><span class="tiempo-dur">18 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="7">
+  <td class="cell-toma">7 – 8</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy se levanta, los ve a ambos</td>
+  <td class="cell-desc">Andy se levanta con energía. Su expresión pasa de seria a confiada, casi actuada. Anuncia que falta "la última pieza del tablero". Justo entonces suena el timbre.</td>
+  <td class="cell-sonido">SFX: Timbre de la puerta</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Bien. Ya solo falta la última pieza de nuestro tablero. Cuídenla. No tarda en..."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">5:48 – 5:58</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 8 ═══ -->
+<tr class="scene-row" data-scene="8">
+  <td colspan="7"><span class="scene-num">ESC 8</span><span class="scene-loc">EXT. ENTRADA DE LA CASA. DÍA — EMA INTENTA HUIR</span><span class="scene-ext">EXT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="8">
+  <td class="cell-toma">8 – 1</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy en el umbral</td>
+  <td class="cell-desc">Andy sale. La calle: vacía. Nadie en la puerta. En el fondo, EMA camina rápidamente alejándose de la casa, sin voltear.</td>
+  <td class="cell-sonido">AMBIENTE: Exterior, silencio y viento</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">5:58 – 6:05</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="8">
+  <td class="cell-toma">8 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-follow">Seguimiento</span><br>Andy corre a alcanzarla</td>
+  <td class="cell-desc">Andy corre hasta ponerse frente a Ema, cortándole el paso. La toma de los hombros. Ema está alterada, a punto de llorar.</td>
+  <td class="cell-sonido">AMBIENTE: Pasos apresurados en pavimento</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Ema, tranquila. Todo va a estar bien."<br><br><span class="char-name">Ema</span>"No, perdona. No sé qué hago aquí."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">6:05 – 6:15</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="8">
+  <td class="cell-toma">8 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Contraplanos Ema / Andy</td>
+  <td class="cell-desc">Andy la mira con calma deliberada. Sus palabras la contienen. Le dice que ya no está sola. La abraza, tomándola de la cabeza. Ema cede lentamente.</td>
+  <td class="cell-sonido">MÚSICA: Nota suave y ambigua</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Has pasado por tantas cosas que es natural que te sientas de esa forma. Pero ya no estás sola, verás que todo mejorará."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">6:15 – 6:28</span><span class="tiempo-dur">13 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="8">
+  <td class="cell-toma">8 – 4</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Subjetivo — POV desde ventana</td>
+  <td class="cell-desc">ISA observa desde la ventana. Ve el abrazo. Su expresión cambia al captar algo en los ojos de Andy: una mirada calculadora que Ema no puede ver. Isa cierra la cortina.</td>
+  <td class="cell-sonido">MÚSICA: Stinger de tensión</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">6:28 – 6:40</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 9 ═══ -->
+<tr class="scene-row" data-scene="9">
+  <td colspan="7"><span class="scene-num">ESC 9</span><span class="scene-loc">INT. SALA DE LA CASA. DÍA — LOS CUATRO REUNIDOS</span><span class="scene-int">INT · DÍA</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="9">
+  <td class="cell-toma">9 – 1</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Isa y Sam, Isa acusa</td>
+  <td class="cell-desc">Isa se voltea a Sam con urgencia. Le pregunta directamente si de verdad confía en Andy. Sam, agotado, responde con resignación.</td>
+  <td class="cell-sonido">AMBIENTE: Interior tranquilo</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¿En serio confías en él?"<br><br><span class="char-name">Sam</span>"¡Claro Isa! ¿Qué otra me queda? Perdí mi trabajo, a mi familia y mi dinero."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">6:40 – 6:52</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="9">
+  <td class="cell-toma">9 – 2</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Los cuatro en sala</td>
+  <td class="cell-desc">Andy entra con Ema. Dirige al grupo hacia el sofá. Toma la maleta de Ema, la guarda. Todo en él es orden y control amable.</td>
+  <td class="cell-sonido">AMBIENTE: Pasos, movimiento de objetos</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Estamos completos. Mientras nos quedemos dentro de la casa, estaremos seguros. Siéntate, conózcanse."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">6:52 – 7:10</span><span class="tiempo-dur">18 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 10 ═══ -->
+<tr class="scene-row" data-scene="10">
+  <td colspan="7"><span class="scene-num">ESC 10</span><span class="scene-loc">INT. COCINA. TARDE — CONFRONTACIÓN ISA vs. ANDY</span><span class="scene-int">INT · TARDE</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 1</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy de espaldas, Isa entra</td>
+  <td class="cell-desc">Andy está solo en la cocina, sirve jugo. Isa entra lentamente, mirando a su alrededor. Cierra la distancia. Andy no la mira.</td>
+  <td class="cell-sonido">AMBIENTE: Cocina, vasos, pequeño sonido de líquido</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¿Y por qué tú siempre tan tranquilo?"<br><br><span class="char-name">Andy</span>"¿Tranquilo?... tengo tanto miedo como ustedes."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">7:10 – 7:22</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy intenta salir, Isa lo bloquea</td>
+  <td class="cell-desc">Andy intenta rodear a Isa para salir. Isa lo toma del brazo rápidamente, sin soltarlo. Andy jala. Los dos se miden. Tensión máxima en el encuadre.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio tenso</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"No te creo nada. Nadie puede estar tan tranquilo después de descubrir todo esto. Ya deja de joder y dime la verdad."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">7:22 – 7:35</span><span class="tiempo-dur">13 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Isa presiona</td>
+  <td class="cell-desc">Isa se desespera ante el silencio de Andy. La cámara muy cerca de su rostro captura la rabia acumulada. Su voz sube de tono.</td>
+  <td class="cell-sonido">AMBIENTE: Respiración entrecortada de Isa</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¡Habla chingada madre! ¿Cómo conseguiste esa información? Si descubriste todo esto tú solo, ¿por qué nos trajiste aquí? ¿Por qué nos necesitas? Ninguno de los que estamos aquí sabía de la existencia del otro… ¿pero tú sí?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">7:35 – 7:50</span><span class="tiempo-dur">15 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 4</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-dolly">Dolly in</span><br>Andy se acerca a Isa, lento, amenazante</td>
+  <td class="cell-desc">Andy, indignado, azota la mano en la mesa. Se empieza a acercar a Isa. La mira fijamente. Isa no retrocede. El nombre "Bela" sale de los labios de Andy.</td>
+  <td class="cell-sonido">SFX: Golpe en la mesa</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Y ¿por qué desconfiarías de mí? Te he dicho que yo también soy una víctima... <i>Bela.</i>"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">7:50 – 8:00</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 5</td>
+  <td><span class="plano-badge plano-ppp">ECU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Extremo primer plano ojos de Isa</td>
+  <td class="cell-desc">Primerísimo plano de los ojos de Isa abiertos de golpe al escuchar el nombre "Bela". Su actitud retadora se desmorona en décimas de segundo. Parpadea.</td>
+  <td class="cell-sonido">MÚSICA: Stinger de impacto</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">8:00 – 8:08</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 6</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy explica su razonamiento</td>
+  <td class="cell-desc">Andy continúa, sin bajar la guardia. Explica que tampoco confía en ellos, pero que el objetivo es mayor que todos. Su tono oscila entre amenaza y convicción.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio pesado</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Si los traje aquí es porque quiero acabar con algo mucho más grande que nosotros. No se trata de quién eres tú o quién soy yo, sino de lo que podemos lograr si trabajamos en equipo."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">8:08 – 8:20</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 7</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Isa, última pregunta</td>
+  <td class="cell-desc">Isa, algo desconcertada pero sin soltar del todo su desconfianza, le hace la pregunta que nadie ha respondido aún.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¿Y quién eres tú?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">8:20 – 8:25</span><span class="tiempo-dur">5 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 8</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Sam y Ema irrumpen</td>
+  <td class="cell-desc">Silencio incómodo. Sam y Ema abren la puerta de la cocina. Los gritos se escucharon desde la sala. Andy reacciona, se vuelca sobre ellos alzando la voz.</td>
+  <td class="cell-sonido">SFX: Puerta abriéndose</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"¡¿Qué están haciendo?! Sus gritos se escuchan hasta allá."<br><br><span class="char-name">Andy</span>"Ya les dije la razón por la que están aquí. Si no me creen son libres de irse, pero ojalá no los maten allá afuera."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">8:25 – 8:42</span><span class="tiempo-dur">17 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="10">
+  <td class="cell-toma">10 – 9</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy sale</td>
+  <td class="cell-desc">Andy lanza su advertencia final y sale de la habitación. Una puerta se cierra. Los tres se quedan en la cocina. Sam le reclama a Isa.</td>
+  <td class="cell-sonido">SFX: Puerta cerrándose</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"¿Qué te pasa? ¿Estás loca? Nos quieren matar y todavía te das el lujo de buscar pelea."<br><br><span class="char-name">Isa</span>"Solo estaba tratando de saber la verdad."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">8:42 – 9:00</span><span class="tiempo-dur">18 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 11 ═══ -->
+<tr class="scene-row" data-scene="11">
+  <td colspan="7"><span class="scene-num">ESC 11</span><span class="scene-loc">INT. CUARTO DE ANDY. TARDE — BREAKDOWN / TELÉFONOS</span><span class="scene-int">INT · TARDE</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="11">
+  <td class="cell-toma">11 – 1</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-handheld">Handheld</span><br>Agitado, íntimo</td>
+  <td class="cell-desc">Andy entra al cuarto y avienta todo lo que trae en las manos. Su compostura se rompe completamente. Toma el saco negro del suelo.</td>
+  <td class="cell-sonido">SFX: Objetos cayendo, golpes</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">9:00 – 9:06</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="11">
+  <td class="cell-toma">11 – 2</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert piso</td>
+  <td class="cell-desc">Andy tira el saco al piso y lo pisa salvajemente. Lo golpea repetidamente. Los teléfonos se destruyen uno a uno. Ritual de control.</td>
+  <td class="cell-sonido">SFX: Crujido de teléfonos rompiéndose, pisadas</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">9:06 – 9:18</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="11">
+  <td class="cell-toma">11 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy se recompone</td>
+  <td class="cell-desc">Andy termina. Se queda quieto. Se da cuenta de lo que hizo. Entra en calma forzada: se arregla el cabello lentamente, luego la camisa. Listo para volver al rol.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio completo</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">9:18 – 9:30</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 12 ═══ -->
+<tr class="scene-row" data-scene="12">
+  <td colspan="7"><span class="scene-num">ESC 12</span><span class="scene-loc">INT. SALA DE LA CASA. TARDE — TABLERO / REZOS / LEONARDO ESCANDÓN</span><span class="scene-int">INT · TARDE</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 1</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Grupo trabajando</td>
+  <td class="cell-desc">Isa, Ema y Sam trabajan en el tablero. Acomodan papeles, escriben nuevas pistas, marcan conexiones con estambre rojo. Andy llega recompuesto y se integra.</td>
+  <td class="cell-sonido">MÚSICA: Tema suave de trabajo</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">9:30 – 9:42</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Ema reza</td>
+  <td class="cell-desc">Ema se separa del grupo y saca un rosario. Reza en voz baja, cuenta sus cuentas. Sam reacciona con sorpresa. Andy la defiende.</td>
+  <td class="cell-sonido">AMBIENTE: Susurro de Ema, movimiento de papeles</td>
+  <td class="cell-dialogo"><span class="char-name">Ema</span>"Santa María madre de Dios, ruega por nosotros los pecadores ahora..."<br><br><span class="char-name">Sam</span>"¿Y esta loca?"<br><br><span class="char-name">Andy</span>"A veces un poco de fe es lo que se necesita."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">9:42 – 9:55</span><span class="tiempo-dur">13 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Isa se suma al rezo</td>
+  <td class="cell-desc">Isa mira a Andy sorprendida. Algo en esa frase la mueve. Se acerca a Ema. Las dos rezan juntas. El momento es íntimo, casi ritual.</td>
+  <td class="cell-sonido">MÚSICA: Melodía leve, melancólica</td>
+  <td class="cell-dialogo"><span class="char-name">Ema e Isa</span>"Si ojos tienen, que no me vean, si pies tienen, que no me alcancen, no permitas que mi sangre se derrame..."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">9:55 – 10:10</span><span class="tiempo-dur">15 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 4</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert papeles</td>
+  <td class="cell-desc">Las manos de Sam recorren los papeles del tablero. Sus dedos se detienen en uno: "Leonardo Escandón". Lo lee. Lo escribe en un papel nuevo y lo pega al tablero.</td>
+  <td class="cell-sonido">SFX: Papel, marcador</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">10:10 – 10:18</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 5</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Reacción de Andy</td>
+  <td class="cell-desc">Andy ve el nombre en el tablero. Su cuerpo cambia: se agita. Empieza a moverse de un lado al otro de la habitación, a hablar en voz baja.</td>
+  <td class="cell-sonido">MÚSICA: Distorsión, tensión creciente</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span><i>(en voz baja para sí mismo)</i> "Todo está bien amor, todo está bien, mi esposa estará bien, mi esposa, mamá, esposa, todo está bien, mamá."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">10:18 – 10:30</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 6</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-handheld">Handheld</span><br>Ema se acerca, Andy estalla</td>
+  <td class="cell-desc">Ema se acerca a Andy, le toca la espalda. Andy se asusta, la agarra agresivamente de los brazos. Sam interviene para librar a Ema. Isa la toma de los hombros.</td>
+  <td class="cell-sonido">MÚSICA: Stinger brusco</td>
+  <td class="cell-dialogo"><span class="char-name">Ema</span>"¿Qué dices?"<br><br><span class="char-name">Andy</span>"¡Solo era un niño! ¡SOLO ERA UN NIÑO!"<br><br><span class="char-name">Ema</span>"¿Qué te pasa Andy? ¿Estás bien?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">10:30 – 10:42</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 7</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy frente al tablero</td>
+  <td class="cell-desc">Andy se para frente al tablero. Toma el papel "Leonardo Escandón". Se lo repite a sí mismo una y otra vez. Los demás lo miran sin entender.</td>
+  <td class="cell-sonido">MÚSICA: Continúa, inquietante</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"Todo está bien, todo está bien, todo está bien..."<br><br><span class="char-name">Isa</span>"Sam, busca los teléfonos, me quiero ir de aquí."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">10:42 – 10:55</span><span class="tiempo-dur">13 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="12">
+  <td class="cell-toma">12 – 8</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Sam va al cuarto, Andy lo bloquea</td>
+  <td class="cell-desc">Sam se dirige al cuarto de Andy. Andy reacciona y lo empuja fuera de su camino. Sam regresa confundido. Los cuatro se quedan en silencio.</td>
+  <td class="cell-sonido">SFX: Empujón, pasos</td>
+  <td class="cell-dialogo"><span class="char-name">Ema</span>"¿Creen que sea bueno quedarnos aquí?"<br><br><span class="char-name">Sam</span>"Si salimos nos matan... Ahorita se le pasa... esto nos afecta de manera diferente."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">10:55 – 11:05</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 13 ═══ -->
+<tr class="scene-row" data-scene="13">
+  <td colspan="7"><span class="scene-num">ESC 13</span><span class="scene-loc">INT. CUARTO / BAÑO DE ANDY. TARDE — EL COLLAR / LA OSCURIDAD</span><span class="scene-int">INT · TARDE</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="13">
+  <td class="cell-toma">13 – 1</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Nivel</td>
+  <td class="cell-desc">Andy está en su cuarto. Se arranca el collar que lleva puesto con violencia contenida. Lo sostiene unos segundos, mirándolo con odio. Lo suelta sobre la mesa.</td>
+  <td class="cell-sonido">SFX: Cadena rompiéndose</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:05 – 11:12</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="13">
+  <td class="cell-toma">13 – 2</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert mesa</td>
+  <td class="cell-desc">El collar cae sobre una hoja impresa. La cámara hace rack focus para revelar la frase en el centro de la hoja.</td>
+  <td class="cell-sonido">MÚSICA: Nota baja sostenida</td>
+  <td class="cell-dialogo"><i>"La mejor manera de evitar que un prisionero escape es asegurarse de que nunca sepa que está en prisión."</i></td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:12 – 11:18</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="13">
+  <td class="cell-toma">13 – 3</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Reflejo en el espejo del baño</td>
+  <td class="cell-desc">Andy se mira en el espejo. Lentamente empieza a reír. Una risa que escala hasta carcajadas. Se agarra la cabeza con ambas manos. Le cuesta respirar.</td>
+  <td class="cell-sonido">SFX: Risa de Andy, jadeante</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:18 – 11:30</span><span class="tiempo-dur">12 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="13">
+  <td class="cell-toma">13 – 4</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert manos / teléfono</td>
+  <td class="cell-desc">Andy saca su propio teléfono (el que nunca entregó). Presiona botones. Desde afuera del baño se ve cómo toda la casa se apaga: oscuridad total.</td>
+  <td class="cell-sonido">SFX: Clic, luces cortadas. Relé eléctrico.</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:30 – 11:38</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="13">
+  <td class="cell-toma">13 – 5</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Reflejo en espejo, oscuro</td>
+  <td class="cell-desc">Andy mira de reojo el papel "Leonardo Escandón" en su mano. Levanta la cabeza. Se queda fijo mirándose. Pausa. Y grita con toda su fuerza. CORTE A NEGRO.</td>
+  <td class="cell-sonido">SFX: Grito de Andy. CORTE A SILENCIO.</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:38 – 11:45</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 14 ═══ -->
+<tr class="scene-row" data-scene="14">
+  <td colspan="7"><span class="scene-num">ESC 14</span><span class="scene-loc">INT. SALA DE LA CASA. TARDE — OSCURIDAD / LINTERNA</span><span class="scene-int">INT · TARDE</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="14">
+  <td class="cell-toma">14 – 1</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Oscuridad, linterna de Isa</td>
+  <td class="cell-desc">Negro total. Se prende la linterna de Isa. El haz de luz revela la sala: Sam parado cerca, Ema paralizada en el sillón. El ambiente es claustrofóbico.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio completo + respiración agitada del grupo</td>
+  <td class="cell-dialogo"><span class="char-name">Ema</span>"¡¿Qué está pasando?!"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:45 – 11:52</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="14">
+  <td class="cell-toma">14 – 2</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Isa y Sam, decisión no verbal</td>
+  <td class="cell-desc">Sam hace una seña con la cabeza hacia el cuarto de Andy. Isa niega. Sam insiste con la mirada. Isa suspira y asiente. Le da la linterna a Sam para que guíe.</td>
+  <td class="cell-sonido">AMBIENTE: Silencio</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">11:52 – 12:00</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<!-- ═══ ESCENA 15 ═══ -->
+<tr class="scene-row" data-scene="15">
+  <td colspan="7"><span class="scene-num">ESC 15</span><span class="scene-loc">INT. SALA DE LA CASA. TARDE — ANDY CON ARMA / PELEA FINAL</span><span class="scene-int">INT · TARDE</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 1</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Sam se aproxima al cuarto</td>
+  <td class="cell-desc">Sam guía al grupo con la linterna hacia el cuarto de Andy. La puerta se abre lentamente desde adentro. Andy aparece: cabello alborotado, camisa desabotonada, aturdido por la luz.</td>
+  <td class="cell-sonido">SFX: Puerta abriéndose</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"¿Andy? ¿Todo bien?"<br><br>"Andy, ¿qué te pasa?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:00 – 12:10</span><span class="tiempo-dur">10 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 2</td>
+  <td><span class="plano-badge plano-pe">FS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-follow">Seguimiento</span><br>Andy pasa de largo</td>
+  <td class="cell-desc">Andy camina hacia delante sin decir una palabra. Pasa de largo al grupo sin darles importancia. La cámara lo sigue con la linterna. Se detiene de espaldas a todos.</td>
+  <td class="cell-sonido">AMBIENTE: Pasos. Silencio rotundo.</td>
+  <td class="cell-dialogo"><span class="char-name">Ema</span>"¿Andy?"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:10 – 12:18</span><span class="tiempo-dur">8 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 3</td>
+  <td><span class="plano-badge plano-pd">INSERT</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Insert: Andy saca el arma</td>
+  <td class="cell-desc">Andy se da media vuelta. Pausa. Levanta su camisa y saca el arma. El arma queda en cuadro iluminada por la linterna. El grupo no se mueve.</td>
+  <td class="cell-sonido">MÚSICA: Stinger grave. Silencio.</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:18 – 12:24</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 4</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Los cuatro en cuadro</td>
+  <td class="cell-desc">Sam, Isa y Ema abren los ojos de golpe. Sam alza lentamente la mano y da un paso hacia Andy. Andy lo mira. Suelta una risa triste.</td>
+  <td class="cell-sonido">AMBIENTE: Respiración del grupo</td>
+  <td class="cell-dialogo"><span class="char-name">Sam</span>"Andy, deja eso. Puedes matar a alguien."<br><br><span class="char-name">Andy</span>"De cualquier forma... ustedes ya se iban."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:24 – 12:33</span><span class="tiempo-dur">9 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 5</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Isa avanza hacia Andy / Sam la detiene</td>
+  <td class="cell-desc">Isa suelta a Ema y avanza hacia Andy. Sam la agarra de la cintura, la retiene. Isa forcejea para soltarse, sin dejar de mirar a Andy.</td>
+  <td class="cell-sonido">AMBIENTE: Respiración, forcejeo</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"Baja la puta pistola, no nos vamos a ir, solo queremos respuestas."<br><br>"¡HABLA!"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:33 – 12:40</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 6</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Andy explota</td>
+  <td class="cell-desc">Andy estalla. Habla a gritos. Revela que "ella" los trajo hasta ahí y que es su deber terminar con la tarea. La lógica de su discurso se rompe.</td>
+  <td class="cell-sonido">MÚSICA: Tensión máxima</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"¿QUIERES RESPUESTAS? Ella los trajo aquí. Ahora es mi deber terminar con su tarea... ¡LO QUE A MI ME PASE! ¡NOS VAMOS A IR TODOS A LA MIERRRDA!"</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:40 – 12:47</span><span class="tiempo-dur">7 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 7</td>
+  <td><span class="plano-badge plano-pg">LS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Disparo al techo</td>
+  <td class="cell-desc">Andy dispara hacia un lateral superior de la sala. El disparo es ensordecedor. Todos se congelan. Andy esboza una sonrisa perturbadora. Las luces del sistema se reinician solas: todo vuelve a iluminarse.</td>
+  <td class="cell-sonido">SFX: DISPARO. Eco en la sala.</td>
+  <td class="cell-dialogo"><span class="char-name">Andy</span>"¿No les emociona?"<br><br>"Bueno, no tenemos mucho tiempo, recuperaron el sistema."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:47 – 12:51</span><span class="tiempo-dur">4 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 8</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Reacción de Ema</td>
+  <td class="cell-desc">Ema, paralizada hasta ahora, explota en pánico y fe. Sus palabras son un grito de auxilio. La vemos armarse de valor lentamente.</td>
+  <td class="cell-sonido">SFX: Cargando el arma. MÚSICA: Clímax.</td>
+  <td class="cell-dialogo"><span class="char-name">Ema</span>"¡NOS VAN A MATAR! ¡ESTAMOS EN MANOS DE DIOS! ¡DIOS ESCÚCHANOS! ¡DIOS POR FAVOR! TEN PIEDAD TEN PIEDAD."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:51 – 12:54</span><span class="tiempo-dur">3 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 9</td>
+  <td><span class="plano-badge plano-pm">MS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-handheld">Handheld</span><br>Pelea por el arma</td>
+  <td class="cell-desc">Isa empuja a Andy. Andy se recupera. Sam intenta arrebatar el arma. Los tres pelean físicamente por el control. Ema, sollozando, camina hacia ellos y se une.</td>
+  <td class="cell-sonido">SFX: Forcejeo, golpes, jadeos</td>
+  <td class="cell-dialogo"><span class="char-name">Isa</span>"¡Suéltalo, cabrón!"<br><span class="char-name">Sam</span>"¡Ya Isa!"<br><span class="char-name">Andy</span>"¡Muévanse!"<br><span class="char-name">Ema</span>"¡Yaaa! ¡Ya deja el arma! NADIE MERECE ESTO."</td>
+  <td class="cell-tiempo"><span class="tiempo-range">12:54 – 13:00</span><span class="tiempo-dur">6 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 10</td>
+  <td><span class="plano-badge plano-pp">CU</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>El disparo</td>
+  <td class="cell-desc">Un segundo disparo. Todos se detienen. Silencio absoluto. Isa y Sam sueltan el arma. Andy abre los ojos, esboza una sonrisa pequeña y cae de espaldas al suelo.</td>
+  <td class="cell-sonido">SFX: DISPARO. Silencio total.</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">13:00 – 13:05</span><span class="tiempo-dur">5 seg</span></td>
+</tr>
+
+<tr class="shot-row" data-scene="15">
+  <td class="cell-toma">15 – 11</td>
+  <td><span class="plano-badge plano-pc">GS</span></td>
+  <td class="cell-camara"><span class="cam-tag cam-static">Estático</span><br>Plano final</td>
+  <td class="cell-desc">Isa y Sam miran a Ema: asustada, de pie, aún con las manos en el arma. Los tres vueltan hacia Andy tendido en el suelo. Congelado final. FADE OUT.</td>
+  <td class="cell-sonido">MÚSICA: Stinger final. FADE.</td>
+  <td class="cell-dialogo">—</td>
+  <td class="cell-tiempo"><span class="tiempo-range">13:05 – 13:05</span><span class="tiempo-dur">—</span></td>
+</tr>
+
+<!-- FIN -->
+<tr class="fin-row">
+  <td colspan="7">✦ &nbsp; FIN DEL CAPÍTULO 1 &nbsp; ✦</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<!-- ═══════════ LEGEND ═══════════ -->
+<div class="legend">
+  <div class="legend-group">
+    <div class="legend-title">Shot Types</div>
+    <div class="legend-items">
+      <span class="plano-badge plano-pg">LS · Long Shot</span>
+      <span class="plano-badge plano-pe">FS · Full Shot</span>
+      <span class="plano-badge plano-pc">GS · Group Shot</span>
+      <span class="plano-badge plano-pm">MS · Medium Shot</span>
+      <span class="plano-badge plano-pa">CS · Cowboy Shot</span>
+      <span class="plano-badge plano-pb">MCU · Medium Close-Up</span>
+      <span class="plano-badge plano-pp">CU · Close-Up</span>
+      <span class="plano-badge plano-ppp">ECU · Extreme Close-Up</span>
+      <span class="plano-badge plano-pd">INSERT · Insert Shot</span>
+    </div>
+  </div>
+  <div class="legend-group">
+    <div class="legend-title">Movimiento de cámara</div>
+    <div class="legend-items">
+      <span class="cam-tag cam-static">Estático</span>
+      <span class="cam-tag cam-handheld">Handheld</span>
+      <span class="cam-tag cam-dolly">Dolly</span>
+      <span class="cam-tag cam-follow">Seguimiento</span>
+      <span class="cam-tag cam-pan">Paneo</span>
+      <span class="cam-tag cam-tilt">Tilt</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterScene(val) {
+  const rows = document.querySelectorAll('tbody tr');
+  rows.forEach(row => {
+    if (val === 'all') {
+      row.style.display = '';
+    } else if (row.classList.contains('scene-row')) {
+      row.style.display = (row.dataset.scene === val) ? '' : 'none';
+    } else if (row.classList.contains('shot-row')) {
+      row.style.display = (row.dataset.scene === val) ? '' : 'none';
+    } else if (row.classList.contains('intro-row')) {
+      row.style.display = (val === 'intro') ? '' : 'none';
+    } else if (row.classList.contains('fin-row')) {
+      row.style.display = (val === 'all') ? '' : 'none';
+    } else {
+      row.style.display = '';
+    }
+  });
+}
+
+</script>
+</body>
+</html>
